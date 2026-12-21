@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blackgaming Shop — панель перепродажи</title>
+<style>
+:root{--bg:#0d0b14;--panel:#171321;--panel2:#211a30;--text:#f6f1ff;--muted:#a99dbb;--accent:#a855f7;--line:#30263f;--green:#4ade80}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#100b1b,#0b0a10 55%);color:var(--text);font:15px system-ui,Arial,sans-serif}
+header{padding:22px 16px;border-bottom:1px solid var(--line);background:#100c19dd;position:sticky;top:0;z-index:2;backdrop-filter:blur(12px)}
+.wrap{max-width:980px;margin:auto;padding:0 14px}h1{font-size:23px;margin:0}header p{margin:4px 0 0;color:var(--muted);font-size:13px}
+main{padding:22px 0 50px}.hero{background:linear-gradient(120deg,#291641,#171126);border:1px solid #513078;border-radius:18px;padding:20px;margin-bottom:16px}
+.hero h2{margin:0 0 6px;font-size:21px}.hero p{margin:0;color:#d4c5e8;line-height:1.5}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+h3{margin:0 0 14px;font-size:17px}.field{margin:10px 0}label{display:block;color:var(--muted);font-size:13px;margin-bottom:6px}
+input,select,textarea{width:100%;background:#0e0b15;color:var(--text);border:1px solid #40334f;border-radius:10px;padding:12px;font:inherit;outline:none}
+input:focus,select:focus{border-color:var(--accent)}.row{display:flex;gap:9px;align-items:center}.row>*{flex:1}
+button{border:0;border-radius:10px;background:var(--accent);color:white;padding:12px 15px;font-weight:700;font-size:14px;cursor:pointer}
+button.secondary{background:#30243f;color:#eee}button.danger{background:#49202b;color:#ffc6d0}button.small{padding:8px 10px;font-size:12px}
+.calc{background:#100d18;border:1px dashed #63418a;border-radius:12px;padding:13px;margin-top:12px}
+.calc strong{font-size:25px;color:#d9b4ff}.muted{color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:12px}.stat span{display:block;color:var(--muted);font-size:12px}.stat b{font-size:20px}
+.item{border:1px solid var(--line);border-radius:13px;padding:13px;margin:10px 0;background:#130f1c}.itemtop{display:flex;justify-content:space-between;gap:10px}.item h4{margin:0 0 5px;font-size:15px;overflow-wrap:anywhere}.price{font-weight:800;color:#e0b8ff}.meta{font-size:12px;color:var(--muted);line-height:1.6;margin:8px 0}.actions{display:flex;gap:7px;flex-wrap:wrap}.actions button{padding:8px 10px;font-size:12px}
+.note{font-size:12px;color:var(--muted);line-height:1.5}.tag{display:inline-block;background:#30213f;color:#dcbaff;padding:3px 8px;border-radius:20px;font-size:11px}
+.empty{text-align:center;padding:24px;color:var(--muted)}a{color:#d8b2ff;overflow-wrap:anywhere}
+footer{text-align:center;color:#81758f;font-size:12px;padding:18px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}.hero{padding:17px}}
+</style></head>
+<body>
+<header><div class="wrap"><h1>🟣 Blackgaming Shop</h1><p>Личная панель расчёта перепродажи лотов</p></div></header>
+<main class="wrap">
+<section class="hero"><h2>Управляй наценкой в одном месте</h2><p>Добавляй ссылку на исходный лот, вводи закупочную цену и наценку. Панель рассчитает цену продажи и ожидаемую разницу.</p></section>
+<div class="stats">
+ <div class="stat"><span>Всего лотов</span><b id="total">0</b></div>
+ <div class="stat"><span>В продаже</span><b id="active">0</b></div>
+ <div class="stat"><span>Разница по активным*</span><b id="profit">0 ₽</b></div>
+</div>
+<div class="grid">
+<section class="card">
+<h3 id="formTitle">＋ Добавить исходный лот</h3>
+<form id="lotForm">
+<input type="hidden" id="editId">
+<div class="field"><label for="name">Название товара</label><input id="name" required maxlength="90" placeholder="Например, скин или игровой предмет"></div>
+<div class="field"><label for="url">Ссылка на исходный лот FanPay</label><input id="url" type="url" required placeholder="https://fanpay..."></div>
+<div class="row">
+<div class="field"><label for="cost">Закупочная цена, ₽</label><input id="cost" type="number" min="0" step="0.01" required placeholder="100"></div>
+<div class="field"><label for="markup">Наценка, ₽</label><input id="markup" type="number" min="0" step="0.01" required placeholder="50"></div>
+</div>
+<div class="field"><label for="category">Категория</label><select id="category"><option>CS2</option><option>Dota 2</option><option>Roblox</option><option>Steam</option><option>PUBG</option><option>Fortnite</option><option>Minecraft</option><option>Telegram</option><option>Discord</option><option>Другое</option></select></div>
+<div class="calc"><div class="muted">Расчётная цена продажи</div><strong id="salePreview">150 ₽</strong><div class="note">Закупка + наценка. Комиссии площадки и расходы пока не учитываются.</div></div>
+<div class="row" style="margin-top:14px"><button type="submit" id="saveBtn">Сохранить лот</button><button type="button" class="secondary" id="cancelBtn" style="display:none">Отмена</button></div>
+</form>
+</section>
+<section class="card">
+<h3>Как пользоваться</h3>
+<p class="note">1. Найди подходящий товар на FanPay и скопируй ссылку на его объявление.</p>
+<p class="note">2. Вставь ссылку и вручную укажи актуальную цену продавца.</p>
+<p class="note">3. Установи наценку и сохрани карточку.</p>
+<p class="note">4. Открой исходное объявление, чтобы проверить наличие и условия перед публикацией своего предложения.</p>
+<div class="calc"><b>Пример</b><p class="note">Закупка 100 ₽ + наценка 50 ₽ = цена 150 ₽. Твоя предварительная разница — 50 ₽ до комиссий и других расходов.</p></div>
+</section>
+</div>
+<section class="card">
+<div class="row" style="align-items:center"><h3 style="margin:0;flex:1">Мои расчёты</h3><button class="secondary small" id="exportBtn">Экспорт CSV</button></div>
+<div id="list"><div class="empty">Пока лотов нет. Добавь первый лот слева.</div></div>
+</section>
+<p class="note">* «Разница» — расчётная наценка, а не подтверждённая прибыль. Эта панель не размещает объявления и не оформляет покупки на FanPay автоматически. Покупатель, оплата и выдача товара должны оформляться по правилам FanPay и с согласия исходного продавца. Не используй чужие фото и описания без разрешения.</p>
+</main><footer>Blackgaming Shop · демо-панель продавца</footer>
+<script>
+const $=id=>document.getElementById(id);let lots=JSON.parse(localStorage.getItem('bgs_resale_lots')||'[]');
+const money=n=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(Number(n)||0)+' ₽';
+function persist(){localStorage.setItem('bgs_resale_lots',JSON.stringify(lots));render()}
+function calc(){ $('salePreview').textContent=money((+$('cost').value||0)+(+ $('markup').value||0));}
+$('cost').addEventListener('input',calc);$('markup').addEventListener('input',calc);
+function render(){
+ $('total').textContent=lots.length;$('active').textContent=lots.filter(x=>x.status==='active').length;
+ $('profit').textContent=money(lots.filter(x=>x.status==='active').reduce((s,x)=>s+x.markup,0));
+ $('list').innerHTML=lots.length?'':'<div class="empty">Пока лотов нет. Добавь первый лот.</div>';
+ lots.forEach(x=>{let el=document.createElement('article');el.className='item';
+ let safeUrl;try{let u=new URL(x.url);safeUrl=['http:','https:'].includes(u.protocol)?u.href:null}catch{safeUrl=null}
+ el.innerHTML=`<div class="itemtop"><div style="min-width:0"><h4></h4><span class="tag"></span></div><div class="price"></div></div><div class="meta"></div><div class="actions"><button class="secondary small" data-act="open">Исходный лот</button><button class="secondary small" data-act="edit">Изменить</button><button class="secondary small" data-act="toggle"></button><button class="danger small" data-act="delete">Удалить</button></div>`;
+ el.querySelector('h4').textContent=x.name;el.querySelector('.tag').textContent=x.category;el.querySelector('.price').textContent=money(x.cost+x.markup);
+ el.querySelector('.meta').textContent=`Закупка: ${money(x.cost)} · Наценка: ${money(x.markup)} · Статус: ${x.status==='active'?'В продаже':'Пауза'}`;
+ el.querySelector('[data-act="toggle"]').textContent=x.status==='active'?'Поставить на паузу':'Вернуть в продажу';
+ el.querySelector('[data-act="open"]').onclick=()=>safeUrl&&window.open(safeUrl,'_blank','noopener');
+ el.querySelector('[data-act="edit"]').onclick=()=>edit(x.id);
+ el.querySelector('[data-act="toggle"]').onclick=()=>{x.status=x.status==='active'?'paused':'active';persist()};
+ el.querySelector('[data-act="delete"]').onclick=()=>{if(confirm('Удалить этот расчёт?')){lots=lots.filter(y=>y.id!==x.id);persist()}};
+ $('list').appendChild(el);
+ });
+}
+function edit(id){let x=lots.find(y=>y.id===id);if(!x)return;$('editId').value=x.id;$('name').value=x.name;$('url').value=x.url;$('cost').value=x.cost;$('markup').value=x.markup;$('category').value=x.category;$('formTitle').textContent='Изменить лот';$('saveBtn').textContent='Сохранить изменения';$('cancelBtn').style.display='block';calc();window.scrollTo({top:0,behavior:'smooth'})}
+function reset(){ $('lotForm').reset();$('editId').value='';$('formTitle').textContent='＋ Добавить исходный лот';$('saveBtn').textContent='Сохранить лот';$('cancelBtn').style.display='none';calc()}
+$('cancelBtn').onclick=reset;
+$('lotForm').addEventListener('submit',e=>{e.preventDefault();let url=$('url').value.trim();try{let u=new URL(url);if(!['http:','https:'].includes(u.protocol))throw 0}catch{alert('Введи корректную ссылку, начинающуюся с https://');return}
+let item={id:$('editId').value||String(Date.now()),name:$('name').value.trim(),url,cost:+$('cost').value,markup:+$('markup').value,category:$('category').value,status:'active'};
+if(!item.name||item.cost<0||item.markup<0)return alert('Проверь название и цены.');
+let idx=lots.findIndex(x=>x.id===item.id);if(idx>=0){item.status=lots[idx].status;lots[idx]=item}else lots.unshift(item);persist();reset();
+});
+$('exportBtn').onclick=()=>{if(!lots.length)return alert('Нет лотов для экспорта.');let rows=[['Название','Ссылка','Категория','Закупка','Наценка','Цена продажи','Статус'],...lots.map(x=>[x.name,x.url,x.category,x.cost,x.markup,x.cost+x.markup,x.status])];let csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(';')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='blackgaming-lots.csv';a.click();URL.revokeObjectURL(a.href)};
+calc();render();
+</script></body></html>
